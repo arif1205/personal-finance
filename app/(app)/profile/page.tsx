@@ -1,11 +1,16 @@
-import { requireUser } from "@/lib/session";
+import { db } from "@/lib/db";
+import { formatDate, getTimeZone, requireUser } from "@/lib/session";
 import type { Metadata } from "next";
-import { AccountForm, AppearanceForm, PasswordForm, SignOut } from "./profile-forms";
+import { AccountForm, ApiTokens, AppearanceForm, PasswordForm, SignOut } from "./profile-forms";
 
 export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
 	const user = await requireUser();
+	const [tokens, tz] = await Promise.all([
+		db.apiToken.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, select: { id: true, name: true, createdAt: true, lastUsedAt: true } }),
+		getTimeZone(),
+	]);
 	return (
 		<div className='space-y-10'>
 			<div>
@@ -15,6 +20,13 @@ export default async function ProfilePage() {
 			<AccountForm name={user.name ?? ""} currency={user.currency} />
 			<AppearanceForm />
 			<PasswordForm />
+			<ApiTokens
+				tokens={tokens.map((t) => ({
+					id: t.id,
+					name: t.name,
+					meta: `Created ${formatDate(t.createdAt, tz)} · ${t.lastUsedAt ? `last used ${formatDate(t.lastUsedAt, tz)}` : "never used"}`,
+				}))}
+			/>
 			<SignOut />
 		</div>
 	);

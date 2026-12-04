@@ -42,6 +42,20 @@ model User {
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   loans     Loan[]
+  apiTokens ApiToken[]
+}
+
+// Personal access tokens for /api/mcp. Only a SHA-256 of the token is stored; it is shown once at creation.
+model ApiToken {
+  id         String    @id @default(cuid())
+  name       String
+  tokenHash  String    @unique
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Loan {

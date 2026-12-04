@@ -198,3 +198,43 @@ test("API rejects bad and cross-account requests", async ({ page, request }) => 
 	await expect(stranger.getByRole("heading", { name: "This page isn't here" })).toBeVisible();
 	await stranger.close();
 });
+
+test("API token drives /api/mcp, and a revoked token is refused", async ({ page, request }) => {
+	await signUp(page);
+	await addLoan(page, "Rakib", "1000");
+	await page.goto("/profile");
+	await page.getByLabel("Token name").fill("Rifa");
+	await page.getByRole("button", { name: "Create token" }).click();
+	const token = (await page.locator("[role=status] code").textContent())!;
+	expect(token).toMatch(/^pf_/);
+
+	let n = 0;
+	const rpc = async (auth: string, method: string, params: object = {}) => {
+		const res = await request.post("/api/mcp", {
+			headers: { authorization: `Bearer ${auth}`, accept: "application/json, text/event-stream" },
+			data: { jsonrpc: "2.0", id: ++n, method, params },
+		});
+		return { status: res.status(), body: res.ok() ? await res.json() : null };
+	};
+	const call = async (name: string, args: object = {}) => JSON.parse((await rpc(token, "tools/call", { name, arguments: args })).body.result.content[0].text);
+
+	const init = await rpc(token, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "1" } });
+	expect(init.status).toBe(200);
+	const { tools } = (await rpc(token, "tools/list")).body.result;
+	expect(tools.find((t: { name: string }) => t.name === "list_loans").annotations.readOnlyHint).toBe(true);
+	expect(tools.find((t: { name: string }) => t.name === "delete_transaction").annotations.readOnlyHint).toBe(false);
+
+	const [loan] = await call("list_loans");
+	expect(loan).toMatchObject({ title: "Rakib", balance: 1000 });
+	expect(await call("add_transaction", { loan_id: loan.id, amount: 400, type: "DEBIT", date: "2026-12-01", method: "CASH" })).toEqual({ balance: 600 });
+	const { transactions } = await call("get_loan", { loan_id: loan.id });
+	await call("delete_transaction", { loan_id: loan.id, transaction_id: transactions.find((t: { amount: number }) => t.amount === 400).id });
+	expect((await call("get_loan", { loan_id: loan.id })).balance).toBe(1000);
+
+	expect((await rpc("pf_" + "x".repeat(43), "tools/list")).status).toBe(401);
+	await page.reload();
+	await page.getByRole("button", { name: "Revoke" }).click();
+	await page.getByRole("button", { name: "Revoke token" }).click();
+	await expect(page.getByText("Token revoked")).toBeVisible();
+	expect((await rpc(token, "tools/list")).status).toBe(401);
+});

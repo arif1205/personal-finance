@@ -1,5 +1,6 @@
 import { authedRoute, NotFoundError } from "@/lib/api";
 import { db } from "@/lib/db";
+import { getLoan } from "@/lib/loans";
 import { loanSchema } from "@/lib/validations/loans";
 
 type Params = { id: string };
@@ -10,14 +11,7 @@ async function ownedLoan(id: string, userId: string) {
 	return loan;
 }
 
-export const GET = authedRoute<Params>(async ({ userId, params }) => {
-	const loan = await db.loan.findFirst({
-		where: { id: params.id, userId },
-		include: { transactions: { orderBy: [{ date: "asc" }, { createdAt: "asc" }] } },
-	});
-	if (!loan) throw new NotFoundError("This loan no longer exists.");
-	return loan;
-});
+export const GET = authedRoute<Params>(({ userId, params }) => getLoan(userId, params.id));
 
 export const PATCH = authedRoute<Params>(async ({ userId, req, params }) => {
 	const data = loanSchema.parse(await req.json());

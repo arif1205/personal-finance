@@ -19,15 +19,20 @@ export function authedRoute<P>(handler: Handler<P>) {
 			const data = await handler({ userId: auth.user.id, req, params: await params });
 			return NextResponse.json({ success: true, data: data ?? null });
 		} catch (error) {
-			if (error instanceof z.ZodError) return fail(error.errors[0]?.message ?? "Check the form and try again.", 400);
-			if (error instanceof NotFoundError) return fail(error.message, 404);
-			if (error instanceof SyntaxError) return fail("The request was not valid JSON.", 400);
-			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
-				return fail("You already have a loan with this name. Use a different name.", 409);
-			console.error(error);
-			return fail("Something went wrong on our side. Try again.", 500);
+			return fail(...knownError(error));
 		}
 	};
+}
+
+/** User-facing message and status for an error from a loan operation (shared with /api/mcp). */
+export function knownError(error: unknown): [string, number] {
+	if (error instanceof z.ZodError) return [error.errors[0]?.message ?? "Check the form and try again.", 400];
+	if (error instanceof NotFoundError) return [error.message, 404];
+	if (error instanceof SyntaxError) return ["The request was not valid JSON.", 400];
+	if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")
+		return ["You already have a loan with this name. Use a different name.", 409];
+	console.error(error);
+	return ["Something went wrong on our side. Try again.", 500];
 }
 
 function fail(message: string, status: number) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input, Select } from "@/components/ui/field";
 import { api } from "@/lib/fetch-wrapper";
 import { CURRENCIES } from "@/lib/money";
@@ -151,6 +152,106 @@ export function PasswordForm() {
 				</Field>
 				<Button type='submit' pending={pending} className='w-full sm:w-auto'>
 					Change password
+				</Button>
+			</form>
+		</Section>
+	);
+}
+
+export function ApiTokens({ tokens }: { tokens: { id: string; name: string; meta: string }[] }) {
+	const router = useRouter();
+	const [name, setName] = useState("");
+	const [error, setError] = useState<string>();
+	const [pending, setPending] = useState(false);
+	const [created, setCreated] = useState<string>();
+
+	return (
+		<Section id='api-tokens' title='API tokens'>
+			<p className='mb-5 text-[15px] text-muted-foreground'>
+				Let an assistant like Rifa or Claude manage your loans through <code className='break-all'>/api/mcp</code>. A token has full access to your loans; revoke it if
+				it leaks.
+			</p>
+			{created && (
+				<div role='status' className='mb-5 space-y-3 rounded-xl border border-primary/40 bg-muted p-4'>
+					<p className='text-[15px] font-medium'>Copy this token now. It won&apos;t be shown again.</p>
+					<code className='block break-all rounded-lg bg-card p-3 text-sm'>{created}</code>
+					<Button
+						variant='secondary'
+						size='sm'
+						onClick={async () => {
+							await navigator.clipboard.writeText(created);
+							toast.success("Token copied");
+						}}>
+						Copy token
+					</Button>
+				</div>
+			)}
+			{tokens.length > 0 && (
+				<ul className='mb-5 divide-y rounded-xl border'>
+					{tokens.map((t) => (
+						<li key={t.id} className='flex items-center justify-between gap-3 p-3'>
+							<div className='min-w-0'>
+								<p className='truncate font-medium'>{t.name}</p>
+								<p className='text-sm text-muted-foreground'>{t.meta}</p>
+							</div>
+							<ConfirmDialog
+								trigger={
+									<Button variant='danger' size='sm'>
+										Revoke
+									</Button>
+								}
+								title={`Revoke "${t.name}"?`}
+								description={<p>Anything using this token stops working right away. This can&apos;t be undone.</p>}
+								confirmLabel='Revoke token'
+								onConfirm={async () => {
+									try {
+										await api.delete(`/user/tokens/${t.id}`);
+										toast.success("Token revoked");
+										router.refresh();
+										return true;
+									} catch (err) {
+										toast.error(err instanceof Error ? err.message : "Token not revoked. Try again.");
+										return false;
+									}
+								}}
+							/>
+						</li>
+					))}
+				</ul>
+			)}
+			<form
+				noValidate
+				className='space-y-5'
+				onSubmit={async (e) => {
+					e.preventDefault();
+					if (!name.trim()) return setError("Enter a name.");
+					setPending(true);
+					try {
+						const { data } = await api.post<{ data: { token: string } }>("/user/tokens", { name });
+						setCreated(data.token);
+						setName("");
+						router.refresh();
+					} catch (err) {
+						toast.error(err instanceof Error ? err.message : "Token not created. Try again.");
+					} finally {
+						setPending(false);
+					}
+				}}>
+				<Field id='token-name' label='Token name' hint='Where it will be used, like "Rifa".' error={error}>
+					{(a11y) => (
+						<Input
+							{...a11y}
+							value={name}
+							maxLength={60}
+							onChange={(e) => {
+								setName(e.target.value);
+								setError(undefined);
+							}}
+						/>
+					)}
+				</Field>
+				<Button type='submit' pending={pending} className='w-full sm:w-auto'>
+					Create token
 				</Button>
 			</form>
 		</Section>
