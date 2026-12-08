@@ -5,28 +5,34 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input, Select } from "@/components/ui/field";
 import { api } from "@/lib/fetch-wrapper";
 import { CURRENCIES } from "@/lib/money";
-import type { Currency } from "@prisma/client";
-import { useTheme } from "next-themes";
 import { revalidateApp } from "@/lib/revalidate";
+import { cn } from "@/lib/utils";
+import type { Currency } from "@prisma/client";
+import { Check, Copy, KeyRound, Lock, LogOut, Monitor, Moon, Palette, Sun, UserRound } from "lucide-react";
+import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const currencyName = new Intl.DisplayNames(["en"], { type: "currency" });
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({ id, title, icon: Icon, children }: { id: string; title: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; children: React.ReactNode }) {
 	return (
-		<section aria-labelledby={id} className='rounded-2xl border bg-card p-4 shadow-sm sm:p-6'>
-			<h2 id={id} className='mb-5 text-xl font-semibold'>
-				{title}
-			</h2>
+		<section aria-labelledby={id} className='m3-elevation-1 rounded-3xl border border-border/80 bg-card p-5 sm:p-6'>
+			<div className='mb-5 flex items-center gap-3'>
+				<span aria-hidden className='flex size-10 shrink-0 items-center justify-center rounded-2xl bg-secondary-container text-secondary-on-container'>
+					<Icon className='size-5' />
+				</span>
+				<h2 id={id} className='text-lg font-semibold tracking-tight sm:text-xl'>
+					{title}
+				</h2>
+			</div>
 			{children}
 		</section>
 	);
 }
 
 export function AccountForm({ name: initialName, currency: initialCurrency }: { name: string; currency: Currency }) {
-	const router = useRouter();
 	const [name, setName] = useState(initialName);
 	const [currency, setCurrency] = useState(initialCurrency);
 	const [error, setError] = useState<string>();
@@ -34,7 +40,7 @@ export function AccountForm({ name: initialName, currency: initialCurrency }: { 
 	const unchanged = name === initialName && currency === initialCurrency;
 
 	return (
-		<Section id='account' title='Account'>
+		<Section id='account' title='Account' icon={UserRound}>
 			<form
 				noValidate
 				className='space-y-5'
@@ -85,30 +91,40 @@ export function AccountForm({ name: initialName, currency: initialCurrency }: { 
 	);
 }
 
+const themes = [
+	{ value: "system", label: "Automatic", icon: Monitor },
+	{ value: "light", label: "Light", icon: Sun },
+	{ value: "dark", label: "Dark", icon: Moon },
+] as const;
+
 export function AppearanceForm() {
 	const { theme, setTheme } = useTheme();
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 
 	return (
-		<Section id='appearance' title='Appearance'>
+		<Section id='appearance' title='Appearance' icon={Palette}>
 			<fieldset>
-				<legend className='mb-2 text-[15px] font-medium'>Theme</legend>
-				<div className='grid grid-cols-3 gap-1 rounded-xl bg-muted p-1'>
-					{[
-						["system", "Automatic"],
-						["light", "Light"],
-						["dark", "Dark"],
-					].map(([value, label]) => (
-						<label
-							key={value}
-							className='flex min-h-12 cursor-pointer items-center justify-center rounded-lg text-[15px] font-medium text-muted-foreground transition-colors has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring'>
-							<input type='radio' name='theme' value={value} checked={mounted && theme === value} onChange={() => setTheme(value)} className='sr-only' />
-							{label}
-						</label>
-					))}
+				<legend className='mb-2.5 text-sm font-medium text-foreground'>Theme</legend>
+				<div className='grid grid-cols-3 gap-1.5 rounded-2xl bg-surface p-1.5'>
+					{themes.map(({ value, label, icon: Icon }) => {
+						const active = mounted && theme === value;
+						return (
+							<label
+								key={value}
+								className={cn(
+									"flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-xs font-medium text-muted-foreground transition-all sm:text-sm",
+									"hover:bg-foreground/[0.04] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+									active && "m3-elevation-1 bg-card font-semibold text-foreground"
+								)}>
+								<input type='radio' name='theme' value={value} checked={active} onChange={() => setTheme(value)} className='sr-only' />
+								<Icon aria-hidden className={cn("size-4", active && "text-primary")} />
+								{label}
+							</label>
+						);
+					})}
 				</div>
-				<p className='mt-2 text-sm text-muted-foreground'>Automatic follows your device setting.</p>
+				<p className='mt-2.5 text-xs text-muted-foreground'>Automatic follows your device setting.</p>
 			</fieldset>
 		</Section>
 	);
@@ -121,7 +137,7 @@ export function PasswordForm() {
 	const [pending, setPending] = useState(false);
 
 	return (
-		<Section id='password' title='Password'>
+		<Section id='password' title='Password' icon={Lock}>
 			<form
 				noValidate
 				className='space-y-5'
@@ -166,33 +182,36 @@ export function ApiTokens({ tokens }: { tokens: { id: string; name: string; meta
 	const [created, setCreated] = useState<string>();
 
 	return (
-		<Section id='api-tokens' title='API tokens'>
-			<p className='mb-5 text-[15px] text-muted-foreground'>
-				Let an assistant like Rifa or Claude manage your loans through <code className='break-all'>/api/mcp</code>. A token has full access to your loans; revoke it if
-				it leaks.
+		<Section id='api-tokens' title='API tokens' icon={KeyRound}>
+			<p className='mb-5 text-sm leading-relaxed text-muted-foreground'>
+				Let an assistant like Rifa or Claude manage your loans through <code className='rounded bg-surface px-1.5 py-0.5 text-xs break-all'>/api/mcp</code>. A token has full access to your loans; revoke it if it leaks.
 			</p>
 			{created && (
-				<div role='status' className='mb-5 space-y-3 rounded-xl border border-primary/40 bg-muted p-4'>
-					<p className='text-[15px] font-medium'>Copy this token now. It won&apos;t be shown again.</p>
-					<code className='block break-all rounded-lg bg-card p-3 text-sm'>{created}</code>
+				<div role='status' className='mb-5 space-y-3 rounded-2xl border border-primary/40 bg-primary-container/35 p-4'>
+					<div className='flex items-center gap-2 text-sm font-semibold text-primary-on-container'>
+						<Check aria-hidden className='size-4' />
+						<p>Copy this token now. It won&apos;t be shown again.</p>
+					</div>
+					<code className='block break-all rounded-xl border bg-card p-3 text-xs'>{created}</code>
 					<Button
-						variant='secondary'
+						variant='tonal'
 						size='sm'
 						onClick={async () => {
 							await navigator.clipboard.writeText(created);
 							toast.success("Token copied");
 						}}>
+						<Copy aria-hidden />
 						Copy token
 					</Button>
 				</div>
 			)}
 			{tokens.length > 0 && (
-				<ul className='mb-5 divide-y rounded-xl border'>
+				<ul className='mb-5 divide-y divide-border/70 overflow-hidden rounded-2xl border border-border/80 bg-surface-low/60'>
 					{tokens.map((t) => (
-						<li key={t.id} className='flex items-center justify-between gap-3 p-3'>
+						<li key={t.id} className='flex items-center justify-between gap-3 p-3.5'>
 							<div className='min-w-0'>
-								<p className='truncate font-medium'>{t.name}</p>
-								<p className='text-sm text-muted-foreground'>{t.meta}</p>
+								<p className='truncate text-sm font-semibold'>{t.name}</p>
+								<p className='text-xs text-muted-foreground'>{t.meta}</p>
 							</div>
 							<ConfirmDialog
 								trigger={
@@ -221,7 +240,7 @@ export function ApiTokens({ tokens }: { tokens: { id: string; name: string; meta
 			)}
 			<form
 				noValidate
-				className='space-y-5'
+				className='space-y-4'
 				onSubmit={async (e) => {
 					e.preventDefault();
 					if (!name.trim()) return setError("Enter a name.");
@@ -262,22 +281,31 @@ export function SignOut() {
 	const router = useRouter();
 	const [pending, setPending] = useState(false);
 	return (
-		<Button
-			variant='secondary'
-			pending={pending}
-			className='w-full'
-			onClick={async () => {
-				setPending(true);
-				try {
-					await api.post("/auth/logout");
-					await revalidateApp();
-					router.replace("/login");
-				} catch {
-					toast.error("Couldn't sign out. Check your connection and try again.");
-					setPending(false);
-				}
-			}}>
-			Sign out
-		</Button>
+		<div className='m3-elevation-1 rounded-3xl border border-border/80 bg-card p-5 sm:p-6'>
+			<div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-center'>
+				<div>
+					<h2 className='text-base font-semibold'>Session</h2>
+					<p className='text-sm text-muted-foreground'>Sign out of Personal Finance on this device.</p>
+				</div>
+				<Button
+					variant='secondary'
+					pending={pending}
+					className='w-full shrink-0 sm:w-auto'
+					onClick={async () => {
+						setPending(true);
+						try {
+							await api.post("/auth/logout");
+							await revalidateApp();
+							router.replace("/login");
+						} catch {
+							toast.error("Couldn't sign out. Check your connection and try again.");
+							setPending(false);
+						}
+					}}>
+					<LogOut aria-hidden />
+					Sign out
+				</Button>
+			</div>
+		</div>
 	);
 }

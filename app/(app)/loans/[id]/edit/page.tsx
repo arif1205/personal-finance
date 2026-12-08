@@ -18,13 +18,15 @@ export default async function EditLoanPage({ params }: { params: Promise<{ id: s
 	if (!loan) notFound();
 
 	return (
-		<div className='space-y-6'>
+		<div className='mx-auto max-w-xl space-y-6'>
 			<div>
-				<Link href={`/loans/${id}`} className='-ml-2 inline-flex h-11 max-w-full items-center gap-1 rounded-md px-2 text-[15px] font-medium text-muted-foreground hover:text-foreground'>
-					<ChevronLeft aria-hidden className='size-5 shrink-0' />
+				<Link
+					href={`/loans/${id}`}
+					className='-ml-2 inline-flex h-11 max-w-full items-center gap-1 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground'>
+					<ChevronLeft aria-hidden className='size-4 shrink-0' />
 					<span className='truncate'>{loan.title}</span>
 				</Link>
-				<h1 className='mt-2 text-3xl font-semibold tracking-tight'>Edit loan</h1>
+				<h1 className='mt-2 text-2xl font-semibold tracking-tight sm:text-3xl'>Edit loan</h1>
 			</div>
 			<EditLoanForm loan={{ id: loan.id, title: loan.title, description: loan.description ?? "", balance: loan.balance, payments: loan._count.transactions }} currency={user.currency} />
 		</div>

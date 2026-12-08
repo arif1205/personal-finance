@@ -3,7 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-	"w-full rounded-lg border border-input/70 bg-card px-3.5 text-base text-foreground placeholder:text-muted-foreground/80 transition-colors hover:border-input disabled:opacity-60 aria-[invalid=true]:border-danger";
+	"w-full rounded-xl border border-outline/65 bg-card px-4 text-base text-foreground placeholder:text-muted-foreground/75 transition-colors hover:border-foreground/50 focus:border-primary disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 interface FieldProps {
 	id: string;
@@ -20,18 +20,18 @@ export function Field({ id, label, hint, error, optional, className, children }:
 	const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
 	return (
 		<div className={cn("space-y-1.5", className)}>
-			<label htmlFor={id} className='block text-[15px] font-medium'>
+			<label htmlFor={id} className='block text-sm font-medium tracking-[0.01em] text-foreground'>
 				{label}
 				{optional && <span className='font-normal text-muted-foreground'> (optional)</span>}
 			</label>
 			{children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
 			{hint && !error && (
-				<p id={`${id}-hint`} className='text-sm text-muted-foreground'>
+				<p id={`${id}-hint`} className='px-1 text-xs leading-relaxed text-muted-foreground'>
 					{hint}
 				</p>
 			)}
 			{error && (
-				<p id={`${id}-error`} className='text-sm font-medium text-danger'>
+				<p id={`${id}-error`} className='px-1 text-xs font-medium text-danger'>
 					{error}
 				</p>
 			)}

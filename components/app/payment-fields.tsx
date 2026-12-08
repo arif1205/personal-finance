@@ -4,7 +4,7 @@ import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { methodLabel, parseAmount, toDateInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { Currency, TransactionMethod, TransactionType } from "@prisma/client";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 export type PaymentValues = {
@@ -68,23 +68,33 @@ export function PaymentFields({ form, currency, typeLegend, typeOptions, amountE
 	return (
 		<div className='space-y-5'>
 			<fieldset disabled={disabled}>
-				<legend className='mb-2 text-[15px] font-medium'>{typeLegend}</legend>
-				<div className='grid grid-cols-2 gap-1 rounded-xl bg-muted p-1'>
-					{typeOptions.map((o) => (
-						<label
-							key={o.value}
-							className='flex min-h-12 cursor-pointer items-center justify-center rounded-lg px-2 text-center text-[15px] font-medium leading-tight text-muted-foreground transition-colors has-[:checked]:bg-card has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring'>
-							<input type='radio' name='pay-type' value={o.value} checked={values.type === o.value} onChange={() => set("type", o.value)} className='sr-only' />
-							{o.label}
-						</label>
-					))}
+				<legend className='mb-2 text-sm font-medium text-foreground'>{typeLegend}</legend>
+				<div className='grid grid-cols-2 gap-1.5 rounded-2xl bg-surface p-1.5'>
+					{typeOptions.map((o) => {
+						const active = values.type === o.value;
+						return (
+							<label
+								key={o.value}
+								className={cn(
+									"flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 text-center text-sm font-medium leading-tight text-muted-foreground transition-all",
+									"hover:bg-foreground/[0.04] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+									active && "m3-elevation-1 bg-card font-semibold text-foreground"
+								)}>
+								<input type='radio' name='pay-type' value={o.value} checked={active} onChange={() => set("type", o.value)} className='sr-only' />
+								{active && <Check aria-hidden className='size-4 shrink-0 text-primary' />}
+								{o.label}
+							</label>
+						);
+					})}
 				</div>
 			</fieldset>
 
 			<Field id='pay-amount' label='Amount' error={errors.amount}>
 				{(a11y) => (
 					<div className='relative'>
-						<span aria-hidden className='pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl text-muted-foreground'>
+						<span
+							aria-hidden
+							className='pointer-events-none absolute left-3 top-1/2 flex h-8 min-w-8 -translate-y-1/2 items-center justify-center rounded-lg bg-surface-high px-2 text-base font-semibold text-foreground'>
 							{symbol}
 						</span>
 						<Input
@@ -96,14 +106,14 @@ export function PaymentFields({ form, currency, typeLegend, typeOptions, amountE
 							value={values.amount}
 							disabled={disabled}
 							onChange={(e) => set("amount", e.target.value)}
-							className='money h-14 pl-11 text-2xl font-semibold'
+							className='money h-14 pl-14 text-2xl font-semibold'
 						/>
 					</div>
 				)}
 			</Field>
 			{amountExtra}
 
-			<div className='grid grid-cols-2 gap-3'>
+			<div className='grid grid-cols-1 gap-3 min-[360px]:grid-cols-2'>
 				<Field id='pay-date' label='Date' error={errors.date}>
 					{(a11y) => <Input {...a11y} type='date' value={values.date} max='2100-12-31' disabled={disabled} onChange={(e) => set("date", e.target.value)} className='min-w-0' />}
 				</Field>
@@ -126,11 +136,11 @@ export function PaymentFields({ form, currency, typeLegend, typeOptions, amountE
 					aria-expanded={moreOpen}
 					aria-controls='pay-more'
 					onClick={() => setMoreOpen((o) => !o)}
-					className='flex h-11 items-center gap-1.5 rounded-md text-[15px] font-medium text-primary'>
+					className='inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-primary transition-colors hover:bg-primary-container/40'>
 					<ChevronDown aria-hidden className={cn("size-[18px] transition-transform", moreOpen && "rotate-180")} />
 					{moreOpen ? "Hide note and reference" : "Add a note or reference"}
 				</button>
-				<div id='pay-more' hidden={!moreOpen} className='space-y-4 pt-2'>
+				<div id='pay-more' hidden={!moreOpen} className='mt-2 space-y-4 rounded-2xl border border-border/70 bg-surface-low p-4'>
 					<Field id='pay-description' label='Note' optional error={errors.description}>
 						{(a11y) => <Textarea {...a11y} maxLength={500} value={values.description} disabled={disabled} onChange={(e) => set("description", e.target.value)} placeholder='What was it for?' />}
 					</Field>

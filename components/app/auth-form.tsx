@@ -3,9 +3,9 @@
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { api } from "@/lib/fetch-wrapper";
+import { revalidateApp } from "@/lib/revalidate";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { revalidateApp } from "@/lib/revalidate";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -61,22 +61,35 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
 	return (
 		<>
-			<h1 className='text-3xl font-semibold tracking-tight'>{register ? "Create your account" : "Sign in"}</h1>
-			<p className='mt-2 text-muted-foreground'>{register ? "Track who owes you and who you owe." : "Welcome back. Pick up where you left off."}</p>
+			<h1 className='text-2xl font-semibold tracking-tight sm:text-[1.75rem]'>{register ? "Create your account" : "Sign in"}</h1>
+			<p className='mt-1.5 text-[15px] text-muted-foreground'>{register ? "Track who owes you and who you owe." : "Welcome back. Pick up where you left off."}</p>
 
-			<form onSubmit={submit} noValidate className='mt-8 space-y-5'>
+			<form onSubmit={submit} noValidate className='mt-6 space-y-4'>
 				{errors.form && (
-					<p role='alert' className='rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-[15px] font-medium text-danger'>
+					<p role='alert' className='rounded-2xl border border-danger/35 bg-danger-container px-4 py-3 text-sm font-medium text-danger'>
 						{errors.form}
 					</p>
 				)}
 				{register && (
 					<Field id='name' label='Your name' error={errors.name}>
-						{(a11y) => <Input {...a11y} autoComplete='name' value={values.name} onChange={set("name")} disabled={pending} />}
+						{(a11y) => <Input {...a11y} autoComplete='name' placeholder='e.g. Arif Rahman' value={values.name} onChange={set("name")} disabled={pending} />}
 					</Field>
 				)}
 				<Field id='email' label='Email' error={errors.email}>
-					{(a11y) => <Input {...a11y} type='email' inputMode='email' autoComplete='email' autoCapitalize='none' spellCheck={false} value={values.email} onChange={set("email")} disabled={pending} />}
+					{(a11y) => (
+						<Input
+							{...a11y}
+							type='email'
+							inputMode='email'
+							autoComplete='email'
+							autoCapitalize='none'
+							spellCheck={false}
+							placeholder='name@example.com'
+							value={values.email}
+							onChange={set("email")}
+							disabled={pending}
+						/>
+					)}
 				</Field>
 				<Field id='password' label='Password' hint={register ? "At least 8 characters." : undefined} error={errors.password}>
 					{(a11y) => (
@@ -95,23 +108,23 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 								onClick={() => setShowPassword((s) => !s)}
 								aria-label={showPassword ? "Hide password" : "Show password"}
 								aria-pressed={showPassword}
-								className='absolute right-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground'>
+								className='absolute right-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface hover:text-foreground'>
 								{showPassword ? <EyeOff aria-hidden className='size-5' /> : <Eye aria-hidden className='size-5' />}
 							</button>
 						</div>
 					)}
 				</Field>
-				<Button type='submit' pending={pending} className='w-full'>
+				<Button type='submit' pending={pending} className='mt-2 w-full'>
 					{register ? "Create account" : "Sign in"}
 				</Button>
 			</form>
 
-			<p className='mt-8 text-center text-[15px] text-muted-foreground'>
+			<div className='mt-6 border-t pt-5 text-center text-sm text-muted-foreground'>
 				{register ? "Already have an account?" : "New here?"}{" "}
-				<Link href={switchHref} className='inline-block py-2 font-medium text-primary underline underline-offset-4'>
+				<Link href={switchHref} className='inline-flex items-center rounded-full px-2 py-1 font-semibold text-primary hover:bg-primary-container/50'>
 					{register ? "Sign in" : "Create an account"}
 				</Link>
-			</p>
+			</div>
 		</>
 	);
 }

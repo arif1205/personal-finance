@@ -5,8 +5,9 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { api } from "@/lib/fetch-wrapper";
 import { balanceState, formatMoney } from "@/lib/money";
-import type { Currency } from "@prisma/client";
 import { revalidateApp } from "@/lib/revalidate";
+import type { Currency } from "@prisma/client";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -43,8 +44,8 @@ export function EditLoanForm({ loan, currency }: { loan: Loan; currency: Currenc
 	};
 
 	return (
-		<div className='space-y-10'>
-			<form onSubmit={submit} noValidate className='space-y-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-6'>
+		<div className='space-y-6'>
+			<form onSubmit={submit} noValidate className='m3-elevation-1 space-y-6 rounded-3xl border border-border/80 bg-card p-5 sm:p-7'>
 				<Field id='loan-title' label='Who is it with?' error={error}>
 					{(a11y) => (
 						<Input
@@ -63,7 +64,7 @@ export function EditLoanForm({ loan, currency }: { loan: Loan; currency: Currenc
 				<Field id='loan-note' label='About this loan' optional>
 					{(a11y) => <Textarea {...a11y} value={description} maxLength={1000} disabled={pending} onChange={(e) => setDescription(e.target.value)} />}
 				</Field>
-				<div className='flex flex-col-reverse gap-3 sm:flex-row'>
+				<div className='flex flex-col-reverse gap-3 pt-1 sm:flex-row'>
 					<Button type='button' variant='secondary' disabled={pending} onClick={() => router.back()} className='sm:flex-1'>
 						Cancel
 					</Button>
@@ -73,47 +74,52 @@ export function EditLoanForm({ loan, currency }: { loan: Loan; currency: Currenc
 				</div>
 			</form>
 
-			<section aria-labelledby='danger' className='space-y-3'>
-				<h2 id='danger' className='text-lg font-semibold'>
-					Delete this loan
-				</h2>
-				<p className='text-[15px] text-muted-foreground'>
-					Removes the loan and its {loan.payments} {loan.payments === 1 ? "payment" : "payments"}.
-				</p>
-				<ConfirmDialog
-					trigger={
-						<Button variant='danger' className='w-full sm:w-auto'>
-							Delete loan
-						</Button>
-					}
-					title='Delete this loan?'
-					description={
-						<>
-							<p>
-								<strong className='break-words font-semibold text-foreground'>{loan.title}</strong> and all {loan.payments} payments will be removed. This can&apos;t be
-								undone.
-							</p>
-							{state !== "settled" && (
-								<p className='font-medium text-danger'>
-									It isn&apos;t settled: {state === "owed" ? "they still owe you" : "you still owe them"} {formatMoney(loan.balance, currency)}.
-								</p>
-							)}
-						</>
-					}
-					confirmLabel='Delete loan'
-					onConfirm={async () => {
-						try {
-							await api.delete(`/loans/${loan.id}`);
-							toast.success("Loan deleted");
-							await revalidateApp();
-							router.push("/loans");
-							return true;
-						} catch (err) {
-							toast.error(err instanceof Error ? err.message : "Loan not deleted. Try again.");
-							return false;
+			<section aria-labelledby='danger' className='rounded-3xl border border-danger/35 bg-danger-container/25 p-5 sm:p-6'>
+				<div className='flex flex-col justify-between gap-4 sm:flex-row sm:items-center'>
+					<div className='space-y-1'>
+						<h2 id='danger' className='text-base font-semibold text-foreground'>
+							Delete this loan
+						</h2>
+						<p className='text-sm text-muted-foreground'>
+							Removes the loan and its {loan.payments} {loan.payments === 1 ? "payment" : "payments"}.
+						</p>
+					</div>
+					<ConfirmDialog
+						trigger={
+							<Button variant='danger' size='sm' className='w-full shrink-0 sm:w-auto'>
+								<Trash2 aria-hidden />
+								Delete loan
+							</Button>
 						}
-					}}
-				/>
+						title='Delete this loan?'
+						description={
+							<>
+								<p>
+									<strong className='break-words font-semibold text-foreground'>{loan.title}</strong> and all {loan.payments} payments will be removed. This can&apos;t be
+									undone.
+								</p>
+								{state !== "settled" && (
+									<p className='font-medium text-danger'>
+										It isn&apos;t settled: {state === "owed" ? "they still owe you" : "you still owe them"} {formatMoney(loan.balance, currency)}.
+									</p>
+								)}
+							</>
+						}
+						confirmLabel='Delete loan'
+						onConfirm={async () => {
+							try {
+								await api.delete(`/loans/${loan.id}`);
+								toast.success("Loan deleted");
+								await revalidateApp();
+								router.push("/loans");
+								return true;
+							} catch (err) {
+								toast.error(err instanceof Error ? err.message : "Loan not deleted. Try again.");
+								return false;
+							}
+						}}
+					/>
+				</div>
 			</section>
 		</div>
 	);

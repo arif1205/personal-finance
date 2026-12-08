@@ -4,9 +4,9 @@ import { PaymentFields, usePaymentForm } from "@/components/app/payment-fields";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/fetch-wrapper";
 import { balanceDelta, balanceState, formatMoney } from "@/lib/money";
-import type { Currency, TransactionMethod } from "@prisma/client";
 import { revalidateApp } from "@/lib/revalidate";
-import { useRouter } from "next/navigation";
+import type { Currency, TransactionMethod } from "@prisma/client";
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,7 +19,6 @@ interface Props {
 }
 
 export function RecordPayment({ loanId, name, balance, currency, lastMethod }: Props) {
-	const router = useRouter();
 	const state = balanceState(balance);
 	// Most payments move the balance toward zero, so preselect that direction.
 	const form = usePaymentForm({ type: state === "owed" ? "DEBIT" : "CREDIT", method: lastMethod ?? "CASH" });
@@ -46,11 +45,11 @@ export function RecordPayment({ loanId, name, balance, currency, lastMethod }: P
 	};
 
 	return (
-		<section aria-labelledby='record' className='rounded-2xl border bg-card p-4 shadow-sm sm:p-6'>
-			<h2 id='record' className='mb-5 text-xl font-semibold'>
+		<section aria-labelledby='record' className='m3-elevation-1 rounded-3xl border border-border/80 bg-card p-5 sm:p-6'>
+			<h2 id='record' className='mb-5 text-xl font-semibold tracking-tight'>
 				Record a payment
 			</h2>
-			<form onSubmit={submit} noValidate className='space-y-6'>
+			<form onSubmit={submit} noValidate className='space-y-5'>
 				<PaymentFields
 					form={form}
 					currency={currency}
@@ -61,16 +60,17 @@ export function RecordPayment({ loanId, name, balance, currency, lastMethod }: P
 						{ value: "CREDIT", label: "I gave money" },
 					]}
 					amountExtra={
-						<div className='-mt-2 space-y-2'>
+						<div className='-mt-1 space-y-2.5'>
 							{settlesWith && (
 								<button
 									type='button'
 									onClick={() => form.set("amount", String(Math.round(Math.abs(balance) * 100) / 100))}
-									className='inline-flex h-10 items-center rounded-full border border-input/60 px-4 text-sm font-medium hover:bg-muted'>
+									className='inline-flex h-10 items-center gap-1.5 rounded-full bg-secondary-container px-4 text-xs font-semibold text-secondary-on-container transition-all hover:brightness-95 active:scale-[0.98] dark:hover:brightness-110'>
+									<Sparkles aria-hidden className='size-3.5' />
 									Fill full amount, {formatMoney(balance, currency)}
 								</button>
 							)}
-							<p aria-live='polite' className='text-[15px] text-muted-foreground'>
+							<p aria-live='polite' className={after !== null ? "rounded-2xl bg-surface-low px-4 py-2.5 text-sm text-muted-foreground" : "sr-only"}>
 								{after !== null && <AfterText after={after} currency={currency} />}
 							</p>
 						</div>

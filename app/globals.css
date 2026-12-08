@@ -2,40 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Every text/background pair here meets WCAG AA (4.5:1); --input meets 3:1 for control borders. */
+/* Material Design 3 (Material You) tonal surface & semantic color tokens.
+   Every text/background pair meets WCAG 2.2 AA (>= 4.5:1); --outline meets >= 3:1 for control borders. */
 @layer base {
 	:root {
-		--background: 150 9% 96%;
-		--foreground: 168 18% 11%;
+		--background: 148 16% 96%;
+		--foreground: 168 20% 10%;
 		--card: 0 0% 100%;
-		--muted: 156 12% 92%;
-		--muted-foreground: 162 7% 36%;
-		--border: 150 9% 87%;
-		--input: 157 6% 51%;
-		--primary: 168 50% 24%;
+		--surface-container-low: 148 14% 94%;
+		--surface-container: 148 12% 91%;
+		--surface-container-high: 148 11% 87%;
+		--muted: 148 12% 91%;
+		--muted-foreground: 164 10% 31%;
+		--border: 155 11% 81%;
+		--input: 160 7% 43%;
+		--outline: 160 7% 43%;
+		--primary: 170 74% 23%;
 		--primary-foreground: 0 0% 100%;
-		--ring: 168 50% 24%;
-		--owed: 166 81% 23%;
-		--owe: 349 50% 43%;
-		--danger: 3 71% 41%;
-		--radius: 0.75rem;
+		--primary-container: 166 55% 84%;
+		--on-primary-container: 168 85% 11%;
+		--secondary-container: 160 28% 87%;
+		--on-secondary-container: 165 35% 13%;
+		--ring: 170 74% 23%;
+		--owed: 164 78% 22%;
+		--owed-container: 158 60% 87%;
+		--owe: 348 56% 40%;
+		--owe-container: 355 100% 94%;
+		--danger: 3 72% 40%;
+		--danger-container: 4 82% 93%;
+		--radius: 1rem;
 		color-scheme: light;
 	}
 
 	.dark {
-		--background: 170 18% 7%;
-		--foreground: 154 15% 91%;
-		--card: 165 16% 10%;
-		--muted: 168 15% 13%;
-		--muted-foreground: 160 8% 63%;
-		--border: 164 13% 17%;
-		--input: 161 8% 40%;
-		--primary: 163 42% 66%;
-		--primary-foreground: 170 18% 7%;
-		--ring: 163 42% 66%;
-		--owed: 161 51% 64%;
-		--owe: 350 77% 78%;
-		--danger: 5 77% 77%;
+		--background: 168 18% 7%;
+		--foreground: 152 15% 91%;
+		--card: 166 16% 10%;
+		--surface-container-low: 166 16% 9%;
+		--surface-container: 166 15% 12%;
+		--surface-container-high: 165 13% 16%;
+		--muted: 166 15% 13%;
+		--muted-foreground: 156 10% 68%;
+		--border: 165 13% 20%;
+		--input: 160 8% 54%;
+		--outline: 160 8% 54%;
+		--primary: 166 56% 64%;
+		--primary-foreground: 168 85% 9%;
+		--primary-container: 169 75% 17%;
+		--on-primary-container: 166 72% 84%;
+		--secondary-container: 165 20% 20%;
+		--on-secondary-container: 158 32% 87%;
+		--ring: 166 56% 64%;
+		--owed: 162 58% 64%;
+		--owed-container: 164 56% 16%;
+		--owe: 356 85% 79%;
+		--owe-container: 352 46% 20%;
+		--danger: 4 82% 78%;
+		--danger-container: 3 52% 20%;
 		color-scheme: dark;
 	}
 
@@ -45,11 +68,21 @@
 
 	html {
 		-webkit-tap-highlight-color: transparent;
+		overscroll-behavior-y: contain;
 	}
 
 	body {
-		@apply bg-background text-foreground antialiased;
+		@apply bg-background text-foreground antialiased selection:bg-primary-container selection:text-primary-on-container;
 		font-feature-settings: "ss01";
+	}
+
+	a,
+	button,
+	label,
+	input,
+	select,
+	textarea {
+		touch-action: manipulation;
 	}
 
 	:focus-visible {
@@ -69,9 +102,28 @@
 @layer utilities {
 	.money {
 		font-variant-numeric: tabular-nums;
-		letter-spacing: -0.01em;
+		letter-spacing: -0.015em;
+	}
+	.pt-safe {
+		padding-top: env(safe-area-inset-top);
 	}
 	.pb-safe {
 		padding-bottom: env(safe-area-inset-bottom);
+	}
+	.no-scrollbar {
+		-ms-overflow-style: none;
+		scrollbar-width: none;
+	}
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+	.m3-elevation-1 {
+		box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06), 0 1px 3px 1px rgb(0 0 0 / 0.04);
+	}
+	.m3-elevation-2 {
+		box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.08), 0 2px 6px 2px rgb(0 0 0 / 0.06);
+	}
+	.m3-elevation-3 {
+		box-shadow: 0 4px 8px 3px rgb(0 0 0 / 0.08), 0 1px 3px 0 rgb(0 0 0 / 0.1);
 	}
 }

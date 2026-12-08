@@ -3,21 +3,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-// Heights stay at 44px+ so every control is an easy thumb target.
+// Material Design 3 pill buttons with 44px+ touch targets and tonal state layers.
 export const buttonVariants = cva(
-	"inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:size-[18px] [&_svg]:shrink-0",
+	"inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium tracking-[0.01em] transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 [&_svg]:size-[18px] [&_svg]:shrink-0",
 	{
 		variants: {
 			variant: {
-				primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
-				secondary: "border border-input/60 bg-card text-foreground hover:bg-muted",
-				ghost: "text-foreground hover:bg-muted",
-				danger: "border border-danger/40 bg-card text-danger hover:bg-danger/10",
-				dangerSolid: "bg-danger text-white hover:bg-danger/90 dark:text-background",
+				primary: "bg-primary text-primary-foreground m3-elevation-1 hover:bg-primary/92 hover:m3-elevation-2",
+				tonal: "bg-secondary-container text-secondary-on-container hover:brightness-95 dark:hover:brightness-110",
+				secondary: "border border-outline/65 bg-card text-foreground hover:bg-surface-low",
+				ghost: "text-foreground hover:bg-foreground/[0.06]",
+				danger: "border border-danger/50 bg-danger-container/50 text-danger hover:bg-danger-container",
+				dangerSolid: "bg-danger text-white m3-elevation-1 hover:bg-danger/90 dark:text-background",
 			},
 			size: {
-				md: "h-12 px-5 text-base",
-				sm: "h-11 px-4 text-[15px]",
+				md: "h-12 px-6 text-[15px]",
+				sm: "h-11 px-4 text-sm",
 				icon: "size-11",
 			},
 		},

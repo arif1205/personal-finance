@@ -4,8 +4,8 @@ import { PaymentFields, usePaymentForm } from "@/components/app/payment-fields";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { api } from "@/lib/fetch-wrapper";
-import type { Currency } from "@prisma/client";
 import { revalidateApp } from "@/lib/revalidate";
+import type { Currency } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -44,7 +44,7 @@ export function NewLoanForm({ currency }: { currency: Currency }) {
 	};
 
 	return (
-		<form onSubmit={submit} noValidate className='space-y-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-6'>
+		<form onSubmit={submit} noValidate className='m3-elevation-1 space-y-6 rounded-3xl border border-border/80 bg-card p-5 sm:p-7'>
 			<Field id='loan-title' label='Who is it with?' hint='A person, shop or bank.' error={titleError}>
 				{(a11y) => (
 					<Input
@@ -62,19 +62,26 @@ export function NewLoanForm({ currency }: { currency: Currency }) {
 					/>
 				)}
 			</Field>
-			<PaymentFields
-				form={form}
-				currency={currency}
-				disabled={pending}
-				typeLegend='What happened?'
-				typeOptions={[
-					{ value: "CREDIT", label: "I lent money" },
-					{ value: "DEBIT", label: "I borrowed money" },
-				]}
-			/>
-			<Field id='loan-note' label='About this loan' optional hint='Shown at the top of the loan.'>
-				{(a11y) => <Textarea {...a11y} value={note} maxLength={1000} disabled={pending} onChange={(e) => setNote(e.target.value)} placeholder='For example, pay back before Eid' />}
-			</Field>
+
+			<div className='border-t pt-5'>
+				<PaymentFields
+					form={form}
+					currency={currency}
+					disabled={pending}
+					typeLegend='What happened?'
+					typeOptions={[
+						{ value: "CREDIT", label: "I lent money" },
+						{ value: "DEBIT", label: "I borrowed money" },
+					]}
+				/>
+			</div>
+
+			<div className='border-t pt-5'>
+				<Field id='loan-note' label='About this loan' optional hint='Shown at the top of the loan.'>
+					{(a11y) => <Textarea {...a11y} value={note} maxLength={1000} disabled={pending} onChange={(e) => setNote(e.target.value)} placeholder='For example, pay back before Eid' />}
+				</Field>
+			</div>
+
 			<Button type='submit' pending={pending} className='w-full'>
 				Add loan
 			</Button>

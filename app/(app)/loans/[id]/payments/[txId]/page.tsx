@@ -18,13 +18,15 @@ export default async function EditPaymentPage({ params }: { params: Promise<{ id
 	if (!tx) notFound();
 
 	return (
-		<div className='space-y-6'>
+		<div className='mx-auto max-w-xl space-y-6'>
 			<div>
-				<Link href={`/loans/${id}`} className='-ml-2 inline-flex h-11 max-w-full items-center gap-1 rounded-md px-2 text-[15px] font-medium text-muted-foreground hover:text-foreground'>
-					<ChevronLeft aria-hidden className='size-5 shrink-0' />
+				<Link
+					href={`/loans/${id}`}
+					className='-ml-2 inline-flex h-11 max-w-full items-center gap-1 rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface hover:text-foreground'>
+					<ChevronLeft aria-hidden className='size-4 shrink-0' />
 					<span className='truncate'>{tx.loan.title}</span>
 				</Link>
-				<h1 className='mt-2 text-3xl font-semibold tracking-tight'>Edit payment</h1>
+				<h1 className='mt-2 text-2xl font-semibold tracking-tight sm:text-3xl'>Edit payment</h1>
 			</div>
 			<EditPayment
 				loanId={id}
